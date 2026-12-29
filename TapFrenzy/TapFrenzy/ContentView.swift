@@ -21,7 +21,7 @@ struct ContentView: View {
     @State private var phase: GamePhase = .idle
     @State private var score = 0
     @State private var timeRemaining = 10
-    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    @State private var timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     @State private var combo = 1                    // C1
     @State private var lastTap: Date?               // C1
@@ -31,6 +31,7 @@ struct ContentView: View {
     @State private var bonusOffset: CGSize?         // C5, nil = no bonus on screen
 
     @State private var isNewBest = false
+    @State private var canReplay = false
 
     // Saved on the device, so it survives relaunching the app.
     @AppStorage("highScore") private var highScore = 0
@@ -163,12 +164,20 @@ struct ContentView: View {
                 .tint(green)
                 .foregroundStyle(.black)
                 .padding(.top, 24)
+                .disabled(!canReplay)
+        }
+        // Short pause so leftover frantic taps can't skip the result.
+        .task {
+            try? await Task.sleep(for: .seconds(0.8))
+            canReplay = true
         }
     }
 
     // MARK: - Game flow
 
     private func startGame() {
+        // A fresh timer makes the first second a full second.
+        timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
         phase = .playing
     }
 
@@ -185,6 +194,7 @@ struct ContentView: View {
         if isNewBest {
             highScore = score
         }
+        canReplay = false
         phase = .over
     }
 
