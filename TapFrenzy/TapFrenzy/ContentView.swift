@@ -12,6 +12,7 @@ struct ContentView: View {
     private let comboWindow = 0.3      // seconds allowed between combo taps
     private let maxCombo = 5
     private let trapPenalty = 2
+    private let bonusPoints = 5
     private let shrinkPerTap = 0.015
     private let minScale = 0.5         // 200pt button never gets below 100pt
 
@@ -27,6 +28,7 @@ struct ContentView: View {
     @State private var isTrap = false               // C2
     @State private var buttonOffset = CGSize.zero   // C3
     @State private var buttonScale = 1.0            // C4
+    @State private var bonusOffset: CGSize?         // C5, nil = no bonus on screen
 
     @State private var isNewBest = false
 
@@ -58,6 +60,7 @@ struct ContentView: View {
         // Cancelling makes Task.sleep throw, which ends the loops below.
         .task(id: phase) { try? await runTraps() }
         .task(id: phase) { try? await runMovement() }
+        .task(id: phase) { try? await runBonuses() }
         .task(id: lastTap) { try? await expireCombo() }
     }
 
@@ -85,6 +88,9 @@ struct ContentView: View {
 
             ZStack {
                 tapButton
+                if let bonusOffset {
+                    bonusButton.offset(bonusOffset)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -118,6 +124,18 @@ struct ContentView: View {
         .offset(buttonOffset)
         .animation(.easeOut(duration: 0.1), value: buttonScale)
         .animation(.easeInOut(duration: 0.25), value: buttonOffset)
+    }
+
+    private var bonusButton: some View {
+        Button(action: collectBonus) {
+            Text("+\(bonusPoints)")
+                .font(.title3.bold())
+                .foregroundStyle(.black)
+                .frame(width: 60, height: 60)
+                .background(gold, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var gameOverView: some View {
@@ -178,6 +196,7 @@ struct ContentView: View {
         isTrap = false
         buttonOffset = .zero
         buttonScale = 1
+        bonusOffset = nil
         phase = .idle
     }
 
@@ -210,6 +229,11 @@ struct ContentView: View {
         buttonScale = max(minScale, buttonScale - shrinkPerTap)
     }
 
+    private func collectBonus() {
+        score += bonusPoints
+        bonusOffset = nil
+    }
+
     // MARK: - Timed events
 
     // C1: hide the multiplier once the player is too slow to continue it.
@@ -238,6 +262,18 @@ struct ContentView: View {
             try await Task.sleep(for: .seconds(Double.random(in: 1...2)))
             buttonOffset = CGSize(width: CGFloat.random(in: -70...70),
                                   height: CGFloat.random(in: -60...60))
+        }
+    }
+
+    // C5: show a gold button above or below the main one for 1-2 seconds.
+    @MainActor
+    private func runBonuses() async throws {
+        while phase == .playing {
+            try await Task.sleep(for: .seconds(Double.random(in: 2...4)))
+            bonusOffset = CGSize(width: CGFloat.random(in: -130...130),
+                                 height: CGFloat(Bool.random() ? -165 : 165))
+            try await Task.sleep(for: .seconds(Double.random(in: 1...2)))
+            bonusOffset = nil
         }
     }
 }
