@@ -17,10 +17,16 @@ struct ContentView: View {
     @State private var timeRemaining = 10
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
+    @State private var isNewBest = false
+
+    // Saved on the device, so it survives relaunching the app.
+    @AppStorage("highScore") private var highScore = 0
+
     // MARK: - Colours
 
     private let background = Color(red: 0.05, green: 0.06, blue: 0.07)
     private let green = Color(red: 0.36, green: 0.73, blue: 0.47)
+    private let gold = Color(red: 1.0, green: 0.78, blue: 0.25)
 
     // MARK: - Views
 
@@ -90,6 +96,16 @@ struct ContentView: View {
                 .font(.system(size: 80, weight: .heavy))
                 .foregroundStyle(green)
 
+            if isNewBest {
+                Text("New best!")
+                    .font(.headline)
+                    .foregroundStyle(gold)
+            }
+
+            Text("Best: \(highScore)")
+                .font(.title3)
+                .foregroundStyle(.secondary)
+
             Button("Play Again", action: resetGame)
                 .font(.headline)
                 .buttonStyle(.borderedProminent)
@@ -114,6 +130,10 @@ struct ContentView: View {
     }
 
     private func endGame() {
+        isNewBest = score > highScore
+        if isNewBest {
+            highScore = score
+        }
         phase = .over
     }
 
