@@ -9,6 +9,8 @@ struct ContentView: View {
     // MARK: - Rules (tweak these to change the difficulty)
 
     private let roundLength = 10
+    private let comboWindow = 0.3      // seconds allowed between combo taps
+    private let maxCombo = 5
 
     // MARK: - State
 
@@ -16,6 +18,9 @@ struct ContentView: View {
     @State private var score = 0
     @State private var timeRemaining = 10
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    @State private var combo = 1                    // C1
+    @State private var lastTap: Date?               // C1
 
     @State private var isNewBest = false
 
@@ -43,6 +48,9 @@ struct ContentView: View {
         }
         .preferredColorScheme(.dark)
         .onReceive(timer) { _ in tick() }
+        // Each task restarts when its id changes, and the old one is cancelled.
+        // Cancelling makes Task.sleep throw, which ends the loops below.
+        .task(id: lastTap) { try? await expireCombo() }
     }
 
     private var gameView: some View {
@@ -57,6 +65,7 @@ struct ContentView: View {
             Text("\(score)")
                 .font(.system(size: 80, weight: .heavy))
                 .foregroundStyle(green)
+                .overlay(alignment: .trailing) { comboLabel }
 
             ProgressView(value: Double(timeRemaining), total: Double(roundLength))
                 .tint(green)
@@ -72,6 +81,18 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .padding()
+    }
+
+    // An overlay, so the score doesn't shift sideways when the combo appears.
+    @ViewBuilder
+    private var comboLabel: some View {
+        if combo > 1 {
+            Text("x\(combo)!")
+                .font(.title.bold())
+                .foregroundStyle(gold)
+                .fixedSize()
+                .offset(x: 55)
+        }
     }
 
     private var tapButton: some View {
@@ -140,6 +161,8 @@ struct ContentView: View {
     private func resetGame() {
         score = 0
         timeRemaining = roundLength
+        combo = 1
+        lastTap = nil
         phase = .idle
     }
 
@@ -150,7 +173,25 @@ struct ContentView: View {
             startGame()     // the first tap starts the game and also scores
         }
 
-        score += 1
+        // C1: a quick follow-up tap raises the multiplier.
+        let now = Date()
+        if let lastTap, now.timeIntervalSince(lastTap) <= comboWindow {
+            combo = min(combo + 1, maxCombo)
+        } else {
+            combo = 1
+        }
+        lastTap = now
+        score += combo
+    }
+
+    // MARK: - Timed events
+
+    // C1: hide the multiplier once the player is too slow to continue it.
+    @MainActor
+    private func expireCombo() async throws {
+        guard lastTap != nil else { return }
+        try await Task.sleep(for: .seconds(comboWindow))
+        combo = 1
     }
 }
 
