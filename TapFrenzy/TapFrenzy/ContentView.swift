@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var score = 0
+
     private let background = Color(red: 0.05, green: 0.06, blue: 0.07)
     private let green = Color(red: 0.36, green: 0.73, blue: 0.47)
 
@@ -16,7 +18,7 @@ struct ContentView: View {
                     .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
 
-                Text("0")
+                Text("\(score)")
                     .font(.system(size: 80, weight: .heavy))
                     .foregroundStyle(green)
 
@@ -34,7 +36,7 @@ struct ContentView: View {
 
     private var tapButton: some View {
         Button {
-            // Scoring comes next.
+            score += 1
         } label: {
             Text("TAP")
                 .font(.system(size: 36, weight: .black))
