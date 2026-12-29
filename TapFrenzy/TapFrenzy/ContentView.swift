@@ -23,6 +23,7 @@ struct ContentView: View {
     @State private var combo = 1                    // C1
     @State private var lastTap: Date?               // C1
     @State private var isTrap = false               // C2
+    @State private var buttonOffset = CGSize.zero   // C3
 
     @State private var isNewBest = false
 
@@ -53,6 +54,7 @@ struct ContentView: View {
         // Each task restarts when its id changes, and the old one is cancelled.
         // Cancelling makes Task.sleep throw, which ends the loops below.
         .task(id: phase) { try? await runTraps() }
+        .task(id: phase) { try? await runMovement() }
         .task(id: lastTap) { try? await expireCombo() }
     }
 
@@ -109,6 +111,8 @@ struct ContentView: View {
         }
         .buttonStyle(.plain)
         .shadow(color: (isTrap ? Color.red : green).opacity(0.4), radius: 25)
+        .offset(buttonOffset)
+        .animation(.easeInOut(duration: 0.25), value: buttonOffset)
     }
 
     private var gameOverView: some View {
@@ -167,6 +171,7 @@ struct ContentView: View {
         combo = 1
         lastTap = nil
         isTrap = false
+        buttonOffset = .zero
         phase = .idle
     }
 
@@ -214,6 +219,16 @@ struct ContentView: View {
             isTrap = true
             try await Task.sleep(for: .seconds(0.5))
             isTrap = false
+        }
+    }
+
+    // C3: jump to a new spot every second or two.
+    @MainActor
+    private func runMovement() async throws {
+        while phase == .playing {
+            try await Task.sleep(for: .seconds(Double.random(in: 1...2)))
+            buttonOffset = CGSize(width: CGFloat.random(in: -70...70),
+                                  height: CGFloat.random(in: -60...60))
         }
     }
 }
