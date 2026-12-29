@@ -12,6 +12,8 @@ struct ContentView: View {
     private let comboWindow = 0.3      // seconds allowed between combo taps
     private let maxCombo = 5
     private let trapPenalty = 2
+    private let shrinkPerTap = 0.015
+    private let minScale = 0.5         // 200pt button never gets below 100pt
 
     // MARK: - State
 
@@ -24,6 +26,7 @@ struct ContentView: View {
     @State private var lastTap: Date?               // C1
     @State private var isTrap = false               // C2
     @State private var buttonOffset = CGSize.zero   // C3
+    @State private var buttonScale = 1.0            // C4
 
     @State private var isNewBest = false
 
@@ -111,7 +114,9 @@ struct ContentView: View {
         }
         .buttonStyle(.plain)
         .shadow(color: (isTrap ? Color.red : green).opacity(0.4), radius: 25)
+        .scaleEffect(buttonScale)
         .offset(buttonOffset)
+        .animation(.easeOut(duration: 0.1), value: buttonScale)
         .animation(.easeInOut(duration: 0.25), value: buttonOffset)
     }
 
@@ -172,6 +177,7 @@ struct ContentView: View {
         lastTap = nil
         isTrap = false
         buttonOffset = .zero
+        buttonScale = 1
         phase = .idle
     }
 
@@ -199,6 +205,9 @@ struct ContentView: View {
         }
         lastTap = now
         score += combo
+
+        // C4: shrink towards the minimum size.
+        buttonScale = max(minScale, buttonScale - shrinkPerTap)
     }
 
     // MARK: - Timed events
