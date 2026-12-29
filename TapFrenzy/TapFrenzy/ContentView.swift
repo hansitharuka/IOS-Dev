@@ -11,6 +11,7 @@ struct ContentView: View {
     private let roundLength = 10
     private let comboWindow = 0.3      // seconds allowed between combo taps
     private let maxCombo = 5
+    private let trapPenalty = 2
 
     // MARK: - State
 
@@ -21,6 +22,7 @@ struct ContentView: View {
 
     @State private var combo = 1                    // C1
     @State private var lastTap: Date?               // C1
+    @State private var isTrap = false               // C2
 
     @State private var isNewBest = false
 
@@ -50,6 +52,7 @@ struct ContentView: View {
         .onReceive(timer) { _ in tick() }
         // Each task restarts when its id changes, and the old one is cancelled.
         // Cancelling makes Task.sleep throw, which ends the loops below.
+        .task(id: phase) { try? await runTraps() }
         .task(id: lastTap) { try? await expireCombo() }
     }
 
@@ -97,15 +100,15 @@ struct ContentView: View {
 
     private var tapButton: some View {
         Button(action: handleTap) {
-            Text("TAP")
+            Text(isTrap ? "NO!" : "TAP")
                 .font(.system(size: 36, weight: .black))
                 .foregroundStyle(.black)
                 .frame(width: 200, height: 200)
-                .background(green, in: Circle())
+                .background(isTrap ? Color.red : green, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .shadow(color: green.opacity(0.4), radius: 25)
+        .shadow(color: (isTrap ? Color.red : green).opacity(0.4), radius: 25)
     }
 
     private var gameOverView: some View {
@@ -163,6 +166,7 @@ struct ContentView: View {
         timeRemaining = roundLength
         combo = 1
         lastTap = nil
+        isTrap = false
         phase = .idle
     }
 
@@ -171,6 +175,14 @@ struct ContentView: View {
     private func handleTap() {
         if phase == .idle {
             startGame()     // the first tap starts the game and also scores
+        }
+
+        // C2: tapping the trap costs points and breaks the combo.
+        if isTrap {
+            score = max(0, score - trapPenalty)
+            combo = 1
+            lastTap = nil
+            return
         }
 
         // C1: a quick follow-up tap raises the multiplier.
@@ -192,6 +204,17 @@ struct ContentView: View {
         guard lastTap != nil else { return }
         try await Task.sleep(for: .seconds(comboWindow))
         combo = 1
+    }
+
+    // C2: turn red for half a second every so often.
+    @MainActor
+    private func runTraps() async throws {
+        while phase == .playing {
+            try await Task.sleep(for: .seconds(Double.random(in: 1.5...3)))
+            isTrap = true
+            try await Task.sleep(for: .seconds(0.5))
+            isTrap = false
+        }
     }
 }
 
