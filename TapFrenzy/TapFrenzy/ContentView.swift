@@ -18,6 +18,8 @@ struct ContentView: View {
 
     // MARK: - State
 
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
     @State private var phase: GamePhase = .idle
     @State private var score = 0
     @State private var timeRemaining = 10
@@ -64,6 +66,31 @@ struct ContentView: View {
     }
 
     private var gameView: some View {
+        // Landscape is short, so the score moves beside the button.
+        let isLandscape = verticalSizeClass == .compact
+        let layout = isLandscape
+            ? AnyLayout(HStackLayout(spacing: 12))
+            : AnyLayout(VStackLayout(spacing: 12))
+
+        return layout {
+            scoreView
+                .frame(maxWidth: isLandscape ? 260 : .infinity)
+
+            ZStack {
+                tapButton
+                if let bonusOffset {
+                    // Swapped in landscape: beside the button, not above or below.
+                    bonusButton.offset(isLandscape
+                        ? CGSize(width: bonusOffset.height, height: bonusOffset.width)
+                        : bonusOffset)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .padding()
+    }
+
+    private var scoreView: some View {
         VStack(spacing: 12) {
             Text("Tap Frenzy")
                 .font(.title2.bold())
@@ -84,16 +111,7 @@ struct ContentView: View {
             Text(phase == .idle ? "tap to start" : "\(timeRemaining)s left")
                 .font(.callout.monospaced())
                 .foregroundStyle(.secondary)
-
-            ZStack {
-                tapButton
-                if let bonusOffset {
-                    bonusButton.offset(bonusOffset)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding()
     }
 
     // An overlay, so the score doesn't shift sideways when the combo appears.
