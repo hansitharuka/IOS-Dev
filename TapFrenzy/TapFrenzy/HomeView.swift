@@ -3,8 +3,9 @@ import SwiftUI
 struct HomeView: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    // The same key the game saves to, so this updates after every round.
+    // The same keys the games save to, so these update after every round.
     @AppStorage("highScore") private var tapFrenzyBest = 0
+    @AppStorage("lightItUpHighScore") private var lightItUpBest = 0
 
     var body: some View {
         // Side by side in landscape, stacked in portrait.
@@ -28,6 +29,15 @@ struct HomeView: View {
                                       subtitle: "Tap as fast as you can",
                                       best: tapFrenzyBest,
                                       color: .gameGreen)
+                        }
+
+                        NavigationLink {
+                            LightItUpView()
+                        } label: {
+                            ModeLabel(title: "Light It Up",
+                                      subtitle: "Hit the lit card before it goes dark",
+                                      best: lightItUpBest,
+                                      color: .gameBlue)
                         }
                     }
                     .buttonStyle(.plain)

@@ -8,6 +8,7 @@
 		A1B2C3D4E5F600000000000D /* TapFrenzyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000A; };
 		A1B2C3D4E5F600000000000E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000B; };
 		A1B2C3D4E5F6000000000017 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000016; };
+		A1B2C3D4E5F6000000000019 /* LightItUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000018; };
 		A1B2C3D4E5F600000000001B /* Card.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000001A; };
 		A1B2C3D4E5F600000000001D /* Level.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000001C; };
 		A1B2C3D4E5F600000000001F /* GameOverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000001E; };
@@ -16,6 +17,7 @@
 		A1B2C3D4E5F600000000000A /* TapFrenzyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapFrenzyApp.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000000B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000016 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000018 /* LightItUpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightItUpView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000001A /* Card.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Card.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000001C /* Level.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Level.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000001E /* GameOverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameOverView.swift; sourceTree = "<group>"; };
@@ -36,6 +38,7 @@
 				A1B2C3D4E5F600000000000A,
 				A1B2C3D4E5F600000000000B,
 				A1B2C3D4E5F6000000000016,
+				A1B2C3D4E5F6000000000018,
 				A1B2C3D4E5F600000000001A,
 				A1B2C3D4E5F600000000001C,
 				A1B2C3D4E5F600000000001E,
@@ -99,6 +102,7 @@
 				A1B2C3D4E5F600000000000D,
 				A1B2C3D4E5F600000000000E,
 				A1B2C3D4E5F6000000000017,
+				A1B2C3D4E5F6000000000019,
 				A1B2C3D4E5F600000000001B,
 				A1B2C3D4E5F600000000001D,
 				A1B2C3D4E5F600000000001F,
