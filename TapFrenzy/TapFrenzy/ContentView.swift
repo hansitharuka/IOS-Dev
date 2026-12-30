@@ -36,17 +36,11 @@ struct ContentView: View {
     // Saved on the device, so it survives relaunching the app.
     @AppStorage("highScore") private var highScore = 0
 
-    // MARK: - Colours
-
-    private let background = Color(red: 0.05, green: 0.06, blue: 0.07)
-    private let green = Color(red: 0.36, green: 0.73, blue: 0.47)
-    private let gold = Color(red: 1.0, green: 0.78, blue: 0.25)
-
     // MARK: - Views
 
     var body: some View {
         ZStack {
-            background.ignoresSafeArea()
+            Color.gameBackground.ignoresSafeArea()
 
             switch phase {
             case .idle, .playing:
@@ -76,11 +70,11 @@ struct ContentView: View {
 
             Text("\(score)")
                 .font(.system(size: 80, weight: .heavy))
-                .foregroundStyle(green)
+                .foregroundStyle(Color.gameGreen)
                 .overlay(alignment: .trailing) { comboLabel }
 
             ProgressView(value: Double(timeRemaining), total: Double(roundLength))
-                .tint(green)
+                .tint(.gameGreen)
                 .animation(.linear, value: timeRemaining)
 
             Text(phase == .idle ? "tap to start" : "\(timeRemaining)s left")
@@ -104,7 +98,7 @@ struct ContentView: View {
         if combo > 1 {
             Text("x\(combo)!")
                 .font(.title.bold())
-                .foregroundStyle(gold)
+                .foregroundStyle(Color.gameGold)
                 .fixedSize()
                 .offset(x: 55)
         }
@@ -116,11 +110,11 @@ struct ContentView: View {
                 .font(.system(size: 36, weight: .black))
                 .foregroundStyle(.black)
                 .frame(width: 200, height: 200)
-                .background(isTrap ? Color.red : green, in: Circle())
+                .background(isTrap ? Color.red : Color.gameGreen, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .shadow(color: (isTrap ? Color.red : green).opacity(0.4), radius: 25)
+        .shadow(color: (isTrap ? Color.red : Color.gameGreen).opacity(0.4), radius: 25)
         .scaleEffect(buttonScale)
         .offset(buttonOffset)
         .animation(.easeOut(duration: 0.1), value: buttonScale)
@@ -133,7 +127,7 @@ struct ContentView: View {
                 .font(.title3.bold())
                 .foregroundStyle(.black)
                 .frame(width: 60, height: 60)
-                .background(gold, in: Circle())
+                .background(Color.gameGold, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -146,12 +140,12 @@ struct ContentView: View {
 
             Text("\(score)")
                 .font(.system(size: 80, weight: .heavy))
-                .foregroundStyle(green)
+                .foregroundStyle(Color.gameGreen)
 
             if isNewBest {
                 Text("New best!")
                     .font(.headline)
-                    .foregroundStyle(gold)
+                    .foregroundStyle(Color.gameGold)
             }
 
             Text("Best: \(highScore)")
@@ -161,7 +155,7 @@ struct ContentView: View {
             Button("Play Again", action: resetGame)
                 .font(.headline)
                 .buttonStyle(.borderedProminent)
-                .tint(green)
+                .tint(.gameGreen)
                 .foregroundStyle(.black)
                 .padding(.top, 24)
                 .disabled(!canReplay)

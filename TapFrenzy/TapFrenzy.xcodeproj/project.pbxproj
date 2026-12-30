@@ -7,9 +7,11 @@
 	objects = {
 		A1B2C3D4E5F600000000000D /* TapFrenzyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000A; };
 		A1B2C3D4E5F600000000000E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000B; };
+		A1B2C3D4E5F6000000000021 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000020; };
 		A1B2C3D4E5F600000000000F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000C; };
 		A1B2C3D4E5F600000000000A /* TapFrenzyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapFrenzyApp.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000000B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000020 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000000C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A1B2C3D4E5F6000000000006 /* TapFrenzy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TapFrenzy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D4E5F6000000000003 = {
@@ -25,6 +27,7 @@
 			children = (
 				A1B2C3D4E5F600000000000A,
 				A1B2C3D4E5F600000000000B,
+				A1B2C3D4E5F6000000000020,
 				A1B2C3D4E5F600000000000C,
 			);
 			path = TapFrenzy;
@@ -83,6 +86,7 @@
 			files = (
 				A1B2C3D4E5F600000000000D,
 				A1B2C3D4E5F600000000000E,
+				A1B2C3D4E5F6000000000021,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
