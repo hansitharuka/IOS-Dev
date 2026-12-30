@@ -6,6 +6,7 @@ struct LightItUpView: View {
 
     private static let roundLength = 60
     private static let startingLives = 3
+    private let graceTime = 0.25       // a tap this soon after a card goes dark is ignored
     private let cardSpacing: CGFloat = 10
 
     // MARK: - State
@@ -141,7 +142,9 @@ struct LightItUpView: View {
     // MARK: - Game flow
 
     private func startGame(tapped id: Int) {
-        // Treat the starting card as just used, so it isn't the first to light.
+        // Treat the starting card as just used, so a double tap isn't a mistake
+        // and it isn't the first one to light.
+        cards[id].wentDark = Date()
         lastLit = [id]
 
         roundTimer = Self.makeTimer(every: 1)
@@ -170,7 +173,7 @@ struct LightItUpView: View {
     private func change(to newLevel: Level) {
         withAnimation(.easeInOut) {
             level = newLevel
-            cards = Card.deck(count: newLevel.gridCount)
+            cards = Card.deck(count: newLevel.gridCount, wentDark: Date())
         }
         lastLit = []
         lightTimer = Self.makeTimer(every: newLevel.litWindow)
@@ -234,6 +237,7 @@ struct LightItUpView: View {
 
     private func switchOff(_ id: Int, feedback: Card.Feedback) {
         cards[id].isLit = false
+        cards[id].wentDark = Date()
         flash(id, feedback)
     }
 
@@ -248,10 +252,16 @@ struct LightItUpView: View {
         } else if cards[id].isLit {
             score += 1
             switchOff(id, feedback: .correct)
-        } else {
+        } else if !justWentDark(cards[id]) {
             flash(id, .wrong)
             loseLife()
         }
+    }
+
+    // Stops a double tap, or a tap that is a fraction late, costing an extra life.
+    private func justWentDark(_ card: Card) -> Bool {
+        guard let wentDark = card.wentDark else { return false }
+        return Date().timeIntervalSince(wentDark) < graceTime
     }
 
     private func flash(_ id: Int, _ feedback: Card.Feedback) {
