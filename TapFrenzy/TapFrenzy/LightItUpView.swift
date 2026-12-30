@@ -18,9 +18,11 @@ struct LightItUpView: View {
     @State private var timeRemaining = LightItUpView.roundLength
     @State private var level: Level = .l1
     @State private var cards = Card.deck(count: Level.l1.gridCount)
+    @State private var lastLit: Set<Int> = []
     @State private var isNewBest = false
 
     @State private var roundTimer = LightItUpView.makeTimer(every: 1)
+    @State private var lightTimer = LightItUpView.makeTimer(every: Level.l1.litWindow)
 
     // Its own key, so each mode keeps a separate best score.
     @AppStorage("lightItUpHighScore") private var highScore = 0
@@ -47,6 +49,7 @@ struct LightItUpView: View {
         .navigationBarTitleDisplayMode(.inline)
         .preferredColorScheme(.dark)
         .onReceive(roundTimer) { _ in roundTick() }
+        .onReceive(lightTimer) { _ in lightTick() }
     }
 
     private var gameView: some View {
@@ -107,7 +110,7 @@ struct LightItUpView: View {
                 LazyVGrid(columns: columns, spacing: cardSpacing) {
                     ForEach(cards) { card in
                         Button {
-                            handleTap()
+                            handleTap(card.id)
                         } label: {
                             CardFace(card: card)
                                 .frame(width: side, height: side)
@@ -137,9 +140,14 @@ struct LightItUpView: View {
 
     // MARK: - Game flow
 
-    private func startGame() {
+    private func startGame(tapped id: Int) {
+        // Treat the starting card as just used, so it isn't the first to light.
+        lastLit = [id]
+
         roundTimer = Self.makeTimer(every: 1)
+        lightTimer = Self.makeTimer(every: level.litWindow)
         phase = .playing
+        lightCards()
     }
 
     private func roundTick() {
@@ -164,14 +172,39 @@ struct LightItUpView: View {
         lives = Self.startingLives
         timeRemaining = Self.roundLength
         cards = Card.deck(count: Level.l1.gridCount)
+        lastLit = []
         phase = .idle
+    }
+
+    // MARK: - Lighting cards
+
+    // Runs once per lit window: the old cards go dark, then new ones light.
+    // One timer does both, so a late "off" can never switch off a new card.
+    private func lightTick() {
+        guard phase == .playing else { return }
+
+        for id in cards.indices {
+            cards[id].isLit = false
+        }
+        lightCards()
+    }
+
+    private func lightCards() {
+        // Never the same card twice in a row, or it would look like one long light.
+        let choices = cards.map(\.id).filter { !lastLit.contains($0) }
+        let picked = choices.shuffled().prefix(Int.random(in: 1...level.maxLit))
+
+        for id in picked {
+            cards[id].isLit = true
+        }
+        lastLit = Set(picked)
     }
 
     // MARK: - Taps
 
-    private func handleTap() {
+    private func handleTap(_ id: Int) {
         if phase == .idle {
-            startGame()
+            startGame(tapped: id)
         }
     }
 
