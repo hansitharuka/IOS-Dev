@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 struct LightItUpView: View {
@@ -11,11 +12,18 @@ struct LightItUpView: View {
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
+    @State private var phase: GamePhase = .idle
     @State private var score = 0
     @State private var lives = LightItUpView.startingLives
     @State private var timeRemaining = LightItUpView.roundLength
     @State private var level: Level = .l1
     @State private var cards = Card.deck(count: Level.l1.gridCount)
+    @State private var isNewBest = false
+
+    @State private var roundTimer = LightItUpView.makeTimer(every: 1)
+
+    // Its own key, so each mode keeps a separate best score.
+    @AppStorage("lightItUpHighScore") private var highScore = 0
 
     // MARK: - Views
 
@@ -23,11 +31,22 @@ struct LightItUpView: View {
         ZStack {
             Color.gameBackground.ignoresSafeArea()
 
-            gameView
+            switch phase {
+            case .idle, .playing:
+                gameView
+            case .over:
+                GameOverView(title: "Time's up!",
+                             score: score,
+                             best: highScore,
+                             isNewBest: isNewBest,
+                             tint: .gameBlue,
+                             playAgain: resetGame)
+            }
         }
         .navigationTitle("Light It Up")
         .navigationBarTitleDisplayMode(.inline)
         .preferredColorScheme(.dark)
+        .onReceive(roundTimer) { _ in roundTick() }
     }
 
     private var gameView: some View {
@@ -88,7 +107,7 @@ struct LightItUpView: View {
                 LazyVGrid(columns: columns, spacing: cardSpacing) {
                     ForEach(cards) { card in
                         Button {
-                            // The game starts here in the next step.
+                            handleTap()
                         } label: {
                             CardFace(card: card)
                                 .frame(width: side, height: side)
@@ -99,7 +118,7 @@ struct LightItUpView: View {
                     }
                 }
 
-                Text("tap any card to start")
+                Text(phase == .idle ? "tap any card to start" : "tap the lit card")
                     .font(.callout.monospaced())
                     .foregroundStyle(.secondary)
             }
@@ -114,6 +133,52 @@ struct LightItUpView: View {
         let hintHeight: CGFloat = 50    // room for the text under the grid
         let height = (size.height - hintHeight - cardSpacing * (rows - 1)) / rows
         return max(0, min(width, height, 130))
+    }
+
+    // MARK: - Game flow
+
+    private func startGame() {
+        roundTimer = Self.makeTimer(every: 1)
+        phase = .playing
+    }
+
+    private func roundTick() {
+        guard phase == .playing else { return }
+        timeRemaining -= 1
+
+        if timeRemaining <= 0 {
+            endGame()
+        }
+    }
+
+    private func endGame() {
+        isNewBest = score > highScore
+        if isNewBest {
+            highScore = score
+        }
+        phase = .over
+    }
+
+    private func resetGame() {
+        score = 0
+        lives = Self.startingLives
+        timeRemaining = Self.roundLength
+        cards = Card.deck(count: Level.l1.gridCount)
+        phase = .idle
+    }
+
+    // MARK: - Taps
+
+    private func handleTap() {
+        if phase == .idle {
+            startGame()
+        }
+    }
+
+    // MARK: - Helpers
+
+    private static func makeTimer(every seconds: Double) -> Publishers.Autoconnect<Timer.TimerPublisher> {
+        Timer.publish(every: seconds, on: .main, in: .common).autoconnect()
     }
 }
 
