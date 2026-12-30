@@ -37,7 +37,7 @@ struct LightItUpView: View {
             case .idle, .playing:
                 gameView
             case .over:
-                GameOverView(title: "Time's up!",
+                GameOverView(title: lives > 0 ? "Time's up!" : "Out of lives!",
                              score: score,
                              best: highScore,
                              isNewBest: isNewBest,
@@ -159,6 +159,13 @@ struct LightItUpView: View {
         }
     }
 
+    private func loseLife() {
+        lives -= 1
+        if lives <= 0 {
+            endGame()
+        }
+    }
+
     private func endGame() {
         isNewBest = score > highScore
         if isNewBest {
@@ -183,10 +190,17 @@ struct LightItUpView: View {
     private func lightTick() {
         guard phase == .playing else { return }
 
-        for id in cards.indices {
-            cards[id].isLit = false
+        let missed = cards.filter(\.isLit).map(\.id)
+        for id in missed {
+            switchOff(id, feedback: .wrong)
         }
-        lightCards()
+        if !missed.isEmpty {
+            loseLife()      // one life per window, even if two cards were missed
+        }
+
+        if phase == .playing {
+            lightCards()
+        }
     }
 
     private func lightCards() {
@@ -200,11 +214,36 @@ struct LightItUpView: View {
         lastLit = Set(picked)
     }
 
+    private func switchOff(_ id: Int, feedback: Card.Feedback) {
+        cards[id].isLit = false
+        flash(id, feedback)
+    }
+
     // MARK: - Taps
 
     private func handleTap(_ id: Int) {
+        // A tap can still arrive just as the round ends.
+        guard phase != .over else { return }
+
         if phase == .idle {
             startGame(tapped: id)
+        } else if cards[id].isLit {
+            score += 1
+            switchOff(id, feedback: .correct)
+        } else {
+            flash(id, .wrong)
+            loseLife()
+        }
+    }
+
+    private func flash(_ id: Int, _ feedback: Card.Feedback) {
+        withAnimation(.easeOut(duration: 0.1)) {
+            cards[id].feedback = feedback
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            withAnimation(.easeOut(duration: 0.15)) {
+                cards[id].feedback = nil
+            }
         }
     }
 
@@ -232,7 +271,12 @@ private struct CardFace: View {
     }
 
     private var color: Color {
-        card.isLit ? .gameGold : .gameCard
+        if card.isLit { return .gameGold }
+        switch card.feedback {
+        case .correct: return .gameGreen
+        case .wrong:   return .red
+        case nil:      return .gameCard
+        }
     }
 }
 
