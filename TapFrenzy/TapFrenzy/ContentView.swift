@@ -31,7 +31,6 @@ struct ContentView: View {
     @State private var bonusOffset: CGSize?         // C5, nil = no bonus on screen
 
     @State private var isNewBest = false
-    @State private var canReplay = false
 
     // Saved on the device, so it survives relaunching the app.
     @AppStorage("highScore") private var highScore = 0
@@ -46,7 +45,12 @@ struct ContentView: View {
             case .idle, .playing:
                 gameView
             case .over:
-                gameOverView
+                GameOverView(title: "Time's up!",
+                             score: score,
+                             best: highScore,
+                             isNewBest: isNewBest,
+                             tint: .gameGreen,
+                             playAgain: resetGame)
             }
         }
         .preferredColorScheme(.dark)
@@ -133,40 +137,6 @@ struct ContentView: View {
         .buttonStyle(.plain)
     }
 
-    private var gameOverView: some View {
-        VStack(spacing: 16) {
-            Text("Time's up!")
-                .font(.title.bold())
-
-            Text("\(score)")
-                .font(.system(size: 80, weight: .heavy))
-                .foregroundStyle(Color.gameGreen)
-
-            if isNewBest {
-                Text("New best!")
-                    .font(.headline)
-                    .foregroundStyle(Color.gameGold)
-            }
-
-            Text("Best: \(highScore)")
-                .font(.title3)
-                .foregroundStyle(.secondary)
-
-            Button("Play Again", action: resetGame)
-                .font(.headline)
-                .buttonStyle(.borderedProminent)
-                .tint(.gameGreen)
-                .foregroundStyle(.black)
-                .padding(.top, 24)
-                .disabled(!canReplay)
-        }
-        // Short pause so leftover frantic taps can't skip the result.
-        .task {
-            try? await Task.sleep(for: .seconds(0.8))
-            canReplay = true
-        }
-    }
-
     // MARK: - Game flow
 
     private func startGame() {
@@ -188,7 +158,6 @@ struct ContentView: View {
         if isNewBest {
             highScore = score
         }
-        canReplay = false
         phase = .over
     }
 
