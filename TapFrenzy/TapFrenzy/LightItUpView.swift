@@ -156,7 +156,24 @@ struct LightItUpView: View {
 
         if timeRemaining <= 0 {
             endGame()
+            return
         }
+
+        let newLevel = Level(elapsed: Self.roundLength - timeRemaining)
+        if newLevel != level {
+            change(to: newLevel)
+        }
+    }
+
+    // Deals a new grid. The first card lights one window later, which gives
+    // the player a moment to take in the new layout.
+    private func change(to newLevel: Level) {
+        withAnimation(.easeInOut) {
+            level = newLevel
+            cards = Card.deck(count: newLevel.gridCount)
+        }
+        lastLit = []
+        lightTimer = Self.makeTimer(every: newLevel.litWindow)
     }
 
     private func loseLife() {
@@ -178,6 +195,7 @@ struct LightItUpView: View {
         score = 0
         lives = Self.startingLives
         timeRemaining = Self.roundLength
+        level = .l1
         cards = Card.deck(count: Level.l1.gridCount)
         lastLit = []
         phase = .idle
@@ -222,8 +240,8 @@ struct LightItUpView: View {
     // MARK: - Taps
 
     private func handleTap(_ id: Int) {
-        // A tap can still arrive just as the round ends.
-        guard phase != .over else { return }
+        // A tap can still arrive just as the round ends or the grid changes.
+        guard phase != .over, cards.indices.contains(id) else { return }
 
         if phase == .idle {
             startGame(tapped: id)
@@ -241,6 +259,8 @@ struct LightItUpView: View {
             cards[id].feedback = feedback
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            // The grid may have changed since the flash started.
+            guard cards.indices.contains(id) else { return }
             withAnimation(.easeOut(duration: 0.15)) {
                 cards[id].feedback = nil
             }
